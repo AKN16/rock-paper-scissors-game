@@ -10,30 +10,26 @@ public static class StatCalculator
     // armorBonusPercent: tổng buff giáp theo điểm phần trăm (80 nghĩa là +80%)
     public static int GetArmor(int baseArmor, int armorBonusPercent)
     {
-        // TODO 1:
-        //  - Tính giáp = giáp gốc * (100 + armorBonusPercent) / 100, làm tròn gần nhất
-        //    (gợi ý: DamageCalculator.ApplyPercent(giá trị, phần trăm) đã làm tròn sẵn,
-        //     truyền vào baseArmor và (100 + armorBonusPercent))
-        //  - Giáp không được âm (debuff quá nặng thì giáp = 0)
-        //    (gợi ý: Math.Max(0, ...))
-        throw new NotImplementedException();
+        // +80% nghĩa là lấy 180% giáp gốc, nên phần trăm truyền vào là 100 + 80
+        // ApplyPercent tự làm tròn gần nhất (115 * 110% = 126,5 -> 127)
+        int armor = DamageCalculator.ApplyPercent(baseArmor, 100 + armorBonusPercent);
+
+        // debuff quá nặng có thể ra số âm, giáp thấp nhất là 0
+        return Math.Max(0, armor);
     }
 
     // Tỉ lệ né dùng khi tung xúc xắc = né gốc + tổng buff, rồi kẹp trong 0..90
     public static int GetDodgeForRoll(int baseDodge, int dodgeBonus)
     {
-        // TODO 2:
-        //  - Cộng baseDodge + dodgeBonus (cộng điểm phần trăm, KHÔNG chặn trước khi cộng)
-        //  - Kẹp kết quả trong khoảng 0..MaxDodgeForRoll
-        //    (gợi ý: Math.Clamp(giá trị, nhỏ nhất, lớn nhất))
-        throw new NotImplementedException();
+        // cộng trước (có thể vượt 90 hoặc xuống âm), kẹp sau cùng ở bước tung xúc xắc
+        // Math.Clamp(giá trị, nhỏ nhất, lớn nhất): dưới 0 thành 0, trên 90 thành 90
+        return Math.Clamp(baseDodge + dodgeBonus, 0, MaxDodgeForRoll);
     }
 
     // Tỉ lệ bạo dùng khi tung xúc xắc = bạo gốc + tổng buff, rồi kẹp trong 0..100
     public static int GetCritRateForRoll(int baseCritRate, int critRateBonus)
     {
-        // TODO 3:
-        //  - Giống TODO 2 nhưng kẹp trong khoảng 0..MaxCritForRoll
-        throw new NotImplementedException();
+        // giống né, chỉ khác mức trần là 100
+        return Math.Clamp(baseCritRate + critRateBonus, 0, MaxCritForRoll);
     }
 }
