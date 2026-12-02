@@ -2,7 +2,7 @@
 
 Game đấu thú theo lượt làm bằng **Unity 6.3 LTS**, xây trên nền oẳn tù tì (kéo – búa – bao). Người chơi vẽ ký hiệu bằng tay để ra đòn, đấu với bot offline. Mục tiêu là bản **WebGL đăng lên itch.io**.
 
-> **Trạng thái:** đang phát triển. Phần logic lõi (`Core`) đã có và có unit test, phần lượt chơi, bot, nhận diện nét vẽ và giao diện chưa làm. Xem bảng [Tiến độ](#tiến-độ).
+> **Trạng thái:** đang phát triển. Xem bảng [Tiến độ](#tiến-độ).
 
 ## Ý tưởng
 
