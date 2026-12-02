@@ -60,9 +60,9 @@ Các nhóm test hiện có: `CharacterDb`, `CrystalPool`, `DamageCalculator`, `B
 | Tinh thể năng lượng (`CrystalPool`) | Xong, có test |
 | Công thức sát thương (`DamageCalculator`) | Xong, có test |
 | Buff theo round (`Buff`, `BuffSet`) | Xong, có test |
-| Tính chỉ số cuối (`StatCalculator`) | Đang làm |
-| Nội tại có điều kiện (HP dưới ngưỡng, xác suất) | Chưa làm |
-| Luật lượt chơi (`Rules`, `CombatState`) | Chưa làm |
+| Tính chỉ số cuối (`StatCalculator`) | XOng, có test |
+| Nội tại có điều kiện (HP dưới ngưỡng, xác suất) | Xong, có test |
+| Luật lượt chơi (`Rules`, `CombatState`) | Đang làm |
 | Bot (chấm điểm bằng mô phỏng luật + softmax) | Chưa làm |
 | Nhận diện ký hiệu ○ ▭ V (C# thuần, chạy được trên WebGL và điện thoại) | Chưa làm |
 | Giao diện 2D, hoạt ảnh, bản WebGL trên itch.io | Chưa làm |
