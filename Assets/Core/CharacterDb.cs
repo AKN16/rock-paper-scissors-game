@@ -169,7 +169,7 @@ namespace Core
                     Skill(SkillId.CuongHoaGiap, 2, Buff(Stat.Giap, 0.8f, theoGoc: true)),
                     Skill(SkillId.CuXoayTuThan, 3,
                         Dmg(hits: 3),
-                        Buff(Stat.Giap, 0.2f, theoGoc: true))
+                        Buff(Stat.Giap, 0.2f, theoGoc: true, turns: 3))
                 },
                 new[]
                 {
