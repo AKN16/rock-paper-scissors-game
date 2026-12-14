@@ -9,15 +9,36 @@ namespace Core
         public bool Dodged; // đòn bị né
         public bool Crit;   // đòn bạo kích
         public int Damage;  // sát thương thực đã trừ vào HP (0 nếu bị né hoặc giáp chặn hết)
+        public int Absorbed; // phần sát thương sói già gánh (0 = không gánh)
     }
 
-    // Xử lý đòn đánh: né -> bạo -> trừ giáp -> trừ HP
+    // Xử lý đòn đánh: né -> bạo -> trừ giáp -> sói già gánh -> trừ HP
     public static class AttackResolver
     {
         // Đổi số thực (0,4 = 40%) sang điểm phần trăm nguyên (40), làm tròn gần nhất
         private static int ToPercent(float value)
         {
             return (int)Math.Round(value * 100, MidpointRounding.AwayFromZero);
+        }
+
+        // Sói: trả về % sát thương sói già gánh cho đòn này (0 = sói già không xuất hiện)
+        private static int RollOldWolfShare(Fighter defender, IRandom rng)
+        {
+            PassiveDef appear = null; // nội tại (1): tỉ lệ xuất hiện và phần gánh thường
+            PassiveDef lowHp = null;  // nội tại (2): phần gánh khi HP thấp
+
+            foreach (var passive in defender.Def.Passives)
+            {
+                if (passive.Id == PassiveId.LaChanBayDan) appear = passive;
+                if (passive.Id == PassiveId.LaChanBayDanHpThap) lowHp = passive;
+            }
+
+            // con khác không có nội tại này thì không tung xúc xắc
+            if (appear == null || !rng.Roll(ToPercent(appear.Chance))) return 0;
+
+            // HP tính theo trước đòn đang đánh
+            bool isLow = lowHp != null && defender.IsLowHp(lowHp.Threshold);
+            return ToPercent(isLow ? lowHp.DamageShare : appear.DamageShare);
         }
 
         // Xử lý 1 đòn từ attacker vào defender và TRỪ HP của defender luôn
@@ -41,13 +62,18 @@ namespace Core
             // Bước 3: sát thương gốc nhân hệ số của chiêu (làm tròn gần nhất)
             int baseDamage = DamageCalculator.ApplyPercent(attacker.Def.Damage, multiplierPercent);
 
-            // Sát thương bạo = gốc + buff (Gấu nâu Cuồng nộ cộng thêm ở đây), đơn vị điểm phần trăm
+            // Sát thương bạo = gốc + buff (Gấu xám Cuồng nộ cộng thêm ở đây), đơn vị điểm phần trăm
             int critDamagePercent = ToPercent(attacker.Def.SatThuongBao) + attacker.Buffs.GetTotal(Stat.SatThuongBao);
 
             // Bước 4: nhân bạo rồi trừ giáp của người bị đánh (công thức đã làm trong DamageCalculator)
             result.Damage = DamageCalculator.Calculate(baseDamage, result.Crit, critDamagePercent, defender.GetArmor());
 
-            // Bước 5: trừ máu
+            // Bước 5: sói già gánh một phần, Sói chỉ nhận phần còn lại
+            int share = RollOldWolfShare(defender, rng);
+            result.Absorbed = DamageCalculator.ApplyPercent(result.Damage, share);
+            result.Damage -= result.Absorbed;
+
+            // Bước 6: trừ máu
             defender.TakeDamage(result.Damage);
             return result;
         }
@@ -66,7 +92,7 @@ namespace Core
                 results.Add(ResolveHit(attacker, defender, multiplierPercent, effect.ForceCrit, rng));
             }
 
-            // Đòn thêm (Gấu nâu: 40% ra thêm 1 đòn). Chỉ tung xác suất khi chiêu có đòn thêm và đối thủ còn sống
+            // Đòn thêm (Gấu xám: 40% ra thêm 1 đòn). Chỉ tung xác suất khi chiêu có đòn thêm và đối thủ còn sống
             if (defender.IsAlive && effect.ExtraHitChance > 0 && rng.Roll(ToPercent(effect.ExtraHitChance)))
             {
                 results.Add(ResolveHit(attacker, defender, multiplierPercent, effect.ForceCrit, rng));

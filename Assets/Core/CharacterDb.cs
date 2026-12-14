@@ -79,7 +79,7 @@ namespace Core
             var d = new Dictionary<AnimalId, AnimalDef>();
             Add(d, CaSau());
             Add(d, BaoDom());
-            Add(d, GauNau());
+            Add(d, GauXam());
             Add(d, Soi());
             Add(d, Quokka());
             return d;
@@ -166,7 +166,7 @@ namespace Core
                 new[]
                 {
                     Skill(SkillId.Xe, 0, Dmg()),
-                    Skill(SkillId.CuongHoaGiap, 2, Buff(Stat.Giap, 0.8f, theoGoc: true)),
+                    Skill(SkillId.CuongHoaGiap, 2, Buff(Stat.Giap, 0.8f, theoGoc: true, turns: 3)),
                     Skill(SkillId.CuXoayTuThan, 3,
                         Dmg(hits: 3),
                         Buff(Stat.Giap, 0.2f, theoGoc: true, turns: 3))
@@ -203,7 +203,7 @@ namespace Core
                     {
                         Id = PassiveId.SanMoiBaoKich,
                         Trigger = PassiveTrigger.DungSkill, Chance = 0.2f,
-                        Effects = new[] { Buff(Stat.TiLeBao, 0.3f) }
+                        Effects = new[] { Buff(Stat.TiLeBao, 0.3f,turns: 2) }
                     },
                     new PassiveDef
                     {
@@ -218,16 +218,16 @@ namespace Core
                 });
         }
 
-        static AnimalDef GauNau()
+        static AnimalDef GauXam()
         {
-            return Make(AnimalId.GauNau,
+            return Make(AnimalId.GauXam,
                 new[]
                 {
                     Skill(SkillId.Tat, 1, Dmg(extraHitChance: 0.4f)),
-                    Skill(SkillId.AnSashimi, 3, Crystal(5)),
+                    Skill(SkillId.AnSashimi, 3, Crystal(6)),
                     Skill(SkillId.CuongNo, 4,
                         Buff(Stat.SatThuongBao, 0.5f, turns: 3),
-                        Buff(Stat.TiLeDoiDon, 0.5f, turns: 3)) // giả định cùng 3 lượt
+                        Buff(Stat.TiLeDoiDon, 0.3f, turns: 3))
                 },
                 new[]
                 {
@@ -253,15 +253,21 @@ namespace Core
                 },
                 new[]
                 {
-                    // 25% sói già gánh sát thương, HP<30% tăng lên 30%
-                    // Rules xử lý riêng theo PassiveId này (chưa có EffectKind tương ứng)
-                    new PassiveDef
+                    // Sói (1): 25% sói già xuất hiện, gánh 40% sát thương của đòn
+                     new PassiveDef
                     {
                         Id = PassiveId.LaChanBayDan,
                         Trigger = PassiveTrigger.None,
                         Chance = 0.25f,
-                        Threshold = 0.3f,
-                        ChanceKhiHpThap = 0.3f,
+                        DamageShare = 0.4f,
+                        Effects = new EffectDef[0]
+                    },
+                    // Sói (2): HP < 20% thì sói già (khi xuất hiện) gánh 70% thay vì 40%
+                    new PassiveDef
+                    {
+                        Id = PassiveId.LaChanBayDanHpThap,
+                        Trigger = PassiveTrigger.HpDuoi, Threshold = 0.2f,
+                        DamageShare = 0.7f,
                         Effects = new EffectDef[0]
                     }
                 });

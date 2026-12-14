@@ -5,7 +5,7 @@ namespace Core
         None = 0,
         CaSau,
         BaoDom,
-        GauNau,
+        GauXam,
         Soi,
         Quokka
     }
@@ -28,7 +28,7 @@ namespace Core
         // Báo đốm
         Vo, SanMoi, CanXuyenSo,
 
-        // Gấu nâu
+        // Gấu xám
         Tat, AnSashimi, CuongNo,
 
         // Sói
@@ -44,7 +44,7 @@ namespace Core
         CanhGiac,        // Cá sấu: HP<30% +50% giáp, +10% né
         SanMoiBaoKich,   // Báo đốm: dùng skill, 20% +30% tỉ lệ bạo
         HoangSo,         // Báo đốm: HP<30% -40% tỉ lệ bạo, +50% né
-        BaoTat,          // Gấu nâu: cuồng nộ có 15% thêm 1 tát
+        BaoTat,          // Gấu xám: cuồng nộ có 15% thêm 1 tát
         LaChanBayDan,    // Sói
         TheThan          // Quokka
     }

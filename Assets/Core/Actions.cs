@@ -9,6 +9,7 @@ namespace Core
         public bool Performed;  // hành động được thực hiện
         public bool Skipped;    // mất lượt hợp lệ (BoLuot khi không đủ tinh thể cho hành động nào)
         public List<HitResult> Hits = new List<HitResult>(); // các đòn đã đánh (nếu có)
+        public ActionKind Kind; // hành động đã chọn (để bên đi sau biết bên đi trước vừa làm gì)   <- THÊM DÒNG NÀY
     }
 
     // Thực hiện hành động của 1 bên trong lượt
@@ -39,7 +40,7 @@ namespace Core
             return skill != null && fighter.Crystals.CanAfford(skill.CrystalCost);
         }
 
-        // Mất lượt khi không đủ tinh thể cho BẤT KỲ hành động nào (Gấu nâu hết tinh thể: đánh thường cũng tốn 1)
+        // Mất lượt khi không đủ tinh thể cho BẤT KỲ hành động nào (Gấu xám hết tinh thể: đánh thường cũng tốn 1)
         public static bool MustSkipTurn(Fighter fighter)
         {
             return !CanUse(fighter, ActionKind.DanhThuong)
@@ -51,6 +52,7 @@ namespace Core
         public static ActionResult Execute(CombatState state, Fighter actor, ActionKind kind, IRandom rng)
         {
             var result = new ActionResult();
+            result.Kind = kind;
 
             // Trận đã kết thúc hoặc người hành động đã chết thì không làm gì
             if (state.IsOver || !actor.IsAlive) return result;
@@ -90,7 +92,7 @@ namespace Core
                         break;
 
                     case EffectKind.GainCrystal:
-                        actor.Crystals.Gain(effect.Crystals); // Gấu nâu ăn sashimi: hồi 5 tinh thể (cắt ở 8)
+                        actor.Crystals.Gain(effect.Crystals); // Gấu xám ăn sashimi: hồi 5 tinh thể (cắt ở 8)
                         break;
 
                         // EffectKind.Summon (Sói, Quokka): chưa làm, sẽ làm ở file sau
