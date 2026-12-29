@@ -45,7 +45,7 @@ namespace Core
         // multiplierPercent: hệ số sát thương theo phần trăm của sát thương gốc (100 = đúng sát thương gốc)
         // forceCrit: true thì bạo chắc chắn (nhưng vẫn bị né được)
         // Thứ tự tung xúc xắc (quan trọng khi test): né trước, rồi mới tới bạo (bỏ qua nếu forceCrit)
-        public static HitResult ResolveHit(Fighter attacker, Fighter defender, int multiplierPercent, bool forceCrit, IRandom rng)
+        public static HitResult ResolveHit(Fighter attacker, Fighter defender, int multiplierPercent, bool forceCrit, IRandom rng, bool ignoreArmor = false)
         {
             var result = new HitResult();
 
@@ -66,7 +66,8 @@ namespace Core
             int critDamagePercent = ToPercent(attacker.Def.SatThuongBao) + attacker.Buffs.GetTotal(Stat.SatThuongBao);
 
             // Bước 4: nhân bạo rồi trừ giáp của người bị đánh (công thức đã làm trong DamageCalculator)
-            result.Damage = DamageCalculator.Calculate(baseDamage, result.Crit, critDamagePercent, defender.GetArmor());
+            int armor = ignoreArmor ? 0 : defender.GetArmor(); // đòn xuyên giáp coi như giáp = 0
+            result.Damage = DamageCalculator.Calculate(baseDamage, result.Crit, critDamagePercent, armor);
 
             // Bước 5: sói già gánh một phần, Sói chỉ nhận phần còn lại
             int share = RollOldWolfShare(defender, rng);
@@ -89,13 +90,13 @@ namespace Core
             for (int i = 0; i < effect.Hits; i++)
             {
                 if (!defender.IsAlive) break; // đối thủ đã chết thì không đánh thêm
-                results.Add(ResolveHit(attacker, defender, multiplierPercent, effect.ForceCrit, rng));
+                results.Add(ResolveHit(attacker, defender, multiplierPercent, effect.ForceCrit, rng, effect.XuyenGiap));
             }
 
             // Đòn thêm (Gấu xám: 40% ra thêm 1 đòn). Chỉ tung xác suất khi chiêu có đòn thêm và đối thủ còn sống
-            if (defender.IsAlive && effect.ExtraHitChance > 0 && rng.Roll(ToPercent(effect.ExtraHitChance)))
+            if (defender.IsAlive && effect.ExtraHitChance > 0 && rng.Roll(ToPercent(effect.ExtraHitChance) + attacker.Buffs.GetTotal(Stat.TiLeDoiDon))) // cộng buff Cuồng nộ
             {
-                results.Add(ResolveHit(attacker, defender, multiplierPercent, effect.ForceCrit, rng));
+                results.Add(ResolveHit(attacker, defender, multiplierPercent, effect.ForceCrit, rng, effect.XuyenGiap));
             }
 
             return results;

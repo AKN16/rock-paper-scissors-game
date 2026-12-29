@@ -5,7 +5,7 @@ public class AttackResolverTests
 {
     // Người đánh: Cá sấu (sát thương 80, bạo 50). Người bị đánh: Gấu nâu (HP 500, né 20, giáp 100)
     private static Fighter NewAttacker() { return new Fighter(AnimalId.CaSau); }
-    private static Fighter NewDefender() { return new Fighter(AnimalId.GauNau); }
+    private static Fighter NewDefender() { return new Fighter(AnimalId.GauXam); }
 
     // Tạo nhanh hiệu ứng gây sát thương
     private static EffectDef DamageEffect(int hits = 1, float multiplier = 1f, float extraHitChance = 0f)

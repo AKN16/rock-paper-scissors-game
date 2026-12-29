@@ -11,6 +11,13 @@ namespace Core
         public BuffSet Buffs { get; }          // các buff đang chạy
 
         public bool IsAlive => Hp > 0;         // còn sống khi HP lớn hơn 0
+        public EffectDef DonMoiLuot { get; private set; } // đòn tự đánh mỗi round (null = chưa bật)
+
+        // Bật đòn đánh mỗi round. Bật lại chỉ ghi đè nên không cộng dồn
+        public void BatDonMoiLuot(EffectDef effect)
+        {
+            DonMoiLuot = effect;
+        }
 
         public Fighter(AnimalId id)
         {

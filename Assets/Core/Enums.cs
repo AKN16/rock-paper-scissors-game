@@ -45,7 +45,8 @@ namespace Core
         SanMoiBaoKich,   // Báo đốm: dùng skill, 20% +30% tỉ lệ bạo
         HoangSo,         // Báo đốm: HP<30% -40% tỉ lệ bạo, +50% né
         BaoTat,          // Gấu xám: cuồng nộ có 15% thêm 1 tát
-        LaChanBayDan,    // Sói
+        LaChanBayDan,    // Sói: sói già gánh một phần sát thương
+        LaChanBayDanHpThap, // Sói: HP thấp thì sói già gánh nhiều hơn
         TheThan          // Quokka
     }
 

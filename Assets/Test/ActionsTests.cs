@@ -47,7 +47,7 @@ public class ActionsTests
     [Test]
     public void MustSkipTurn_GauNauWithoutCrystals_MustSkip()
     {
-        var f = new Fighter(AnimalId.GauNau);                       // đánh thường tốn 1 tinh thể
+        var f = new Fighter(AnimalId.GauXam);                       // đánh thường tốn 1 tinh thể
         f.Crystals.TrySpend(3);                                     // hết tinh thể
         Assert.IsTrue(Actions.MustSkipTurn(f));                     // mất lượt
         f.Crystals.Gain(1);                                         // có 1 tinh thể
@@ -59,7 +59,7 @@ public class ActionsTests
     [Test]
     public void Execute_BasicAttack_FreeAndDealsDamage()
     {
-        var s = NewState(AnimalId.BaoDom, AnimalId.GauNau);
+        var s = NewState(AnimalId.BaoDom, AnimalId.GauXam);
         var rng = new FakeRandom(50, 60);                           // không né, không bạo
         var r = Actions.Execute(s, s.Player, ActionKind.DanhThuong, rng);
         Assert.IsTrue(r.Performed);
@@ -71,7 +71,7 @@ public class ActionsTests
     [Test]
     public void Execute_GauNauBasicAttack_SpendsOneCrystal()
     {
-        var s = NewState(AnimalId.GauNau, AnimalId.BaoDom);
+        var s = NewState(AnimalId.GauXam, AnimalId.BaoDom);
         var rng = new FakeRandom(50, 60, 50);                       // đòn chính, rồi tung đòn thêm (50 >= 40: không có)
         var r = Actions.Execute(s, s.Player, ActionKind.DanhThuong, rng);
         Assert.IsTrue(r.Performed);
@@ -84,8 +84,8 @@ public class ActionsTests
     [Test]
     public void Execute_BuffSkill_SpendsCrystalsAndAppliesBuffs()
     {
-        var s = NewState(AnimalId.BaoDom, AnimalId.GauNau);
-        var r = Actions.Execute(s, s.Player, ActionKind.Skill, new FakeRandom()); // Săn mồi: không tung xúc xắc
+        var s = NewState(AnimalId.BaoDom, AnimalId.GauXam);
+        var r = Actions.Execute(s, s.Player, ActionKind.Skill, new FakeRandom(99)); // Săn mồi: 99: nội tại Báo không kích hoạt
         Assert.IsTrue(r.Performed);
         Assert.AreEqual(0, r.Hits.Count);                           // skill này không gây sát thương
         Assert.AreEqual(1, s.Player.Crystals.Current);              // 3 - 2
@@ -97,11 +97,11 @@ public class ActionsTests
     [Test]
     public void Execute_BuffSkillTwice_RefreshesAndDoesNotStack()
     {
-        var s = NewState(AnimalId.BaoDom, AnimalId.GauNau);
-        Actions.Execute(s, s.Player, ActionKind.Skill, new FakeRandom()); // dùng lần 1
+        var s = NewState(AnimalId.BaoDom, AnimalId.GauXam);
+        Actions.Execute(s, s.Player, ActionKind.Skill, new FakeRandom(99)); // dùng lần 1
         s.EndRound();                                               // qua 1 round: còn 1 round
         s.Player.Crystals.Gain(2);                                  // có lại đủ tinh thể
-        Actions.Execute(s, s.Player, ActionKind.Skill, new FakeRandom()); // dùng lần 2
+        Actions.Execute(s, s.Player, ActionKind.Skill, new FakeRandom(99)); // dùng lần 2
         Assert.AreEqual(2, s.Player.Buffs.Buffs.Count);             // vẫn chỉ 2 buff (né, bạo)
         Assert.AreEqual(50, s.Player.Buffs.GetTotal(Stat.Ne));      // không cộng dồn
         Assert.AreEqual(2, s.Player.Buffs.Buffs[0].RemainingRounds);// làm mới về 2 round
@@ -112,7 +112,7 @@ public class ActionsTests
     [Test]
     public void Execute_Ulti_ForceCritDamage()
     {
-        var s = NewState(AnimalId.BaoDom, AnimalId.GauNau);
+        var s = NewState(AnimalId.BaoDom, AnimalId.GauXam);
         var rng = new FakeRandom(50);                               // không né; bạo chắc chắn nên không tung bạo
         var r = Actions.Execute(s, s.Player, ActionKind.Ulti, rng);
         Assert.IsTrue(r.Performed);
@@ -125,10 +125,10 @@ public class ActionsTests
     [Test]
     public void Execute_GauNauSashimi_SpendsThenGainsCrystals()
     {
-        var s = NewState(AnimalId.GauNau, AnimalId.BaoDom);
-        var r = Actions.Execute(s, s.Player, ActionKind.Skill, new FakeRandom()); // Ăn sashimi: tốn 3, hồi 5
+        var s = NewState(AnimalId.GauXam, AnimalId.BaoDom);
+        var r = Actions.Execute(s, s.Player, ActionKind.Skill, new FakeRandom()); // Ăn sashimi: tốn 3, hồi 6
         Assert.IsTrue(r.Performed);
-        Assert.AreEqual(5, s.Player.Crystals.Current);              // 3 - 3 + 5
+        Assert.AreEqual(6, s.Player.Crystals.Current);              // 3 - 3 + 6
     }
 
     // ===== Execute: từ chối =====
@@ -136,7 +136,7 @@ public class ActionsTests
     [Test]
     public void Execute_NotEnoughCrystals_RejectedAndNothingChanges()
     {
-        var s = NewState(AnimalId.BaoDom, AnimalId.GauNau);
+        var s = NewState(AnimalId.BaoDom, AnimalId.GauXam);
         s.Player.Crystals.TrySpend(2);                              // còn 1
         var r = Actions.Execute(s, s.Player, ActionKind.Ulti, new FakeRandom()); // ulti cần 3
         Assert.IsFalse(r.Performed);
@@ -147,7 +147,7 @@ public class ActionsTests
     [Test]
     public void Execute_WhenCombatOver_Rejected()
     {
-        var s = NewState(AnimalId.BaoDom, AnimalId.GauNau);
+        var s = NewState(AnimalId.BaoDom, AnimalId.GauXam);
         s.Bot.TakeDamage(9999);                                     // trận đã kết thúc
         var r = Actions.Execute(s, s.Player, ActionKind.DanhThuong, new FakeRandom());
         Assert.IsFalse(r.Performed);
@@ -158,12 +158,72 @@ public class ActionsTests
     [Test]
     public void Execute_BoLuot_OnlyValidWhenNoActionAffordable()
     {
-        var s = NewState(AnimalId.GauNau, AnimalId.BaoDom);
+        var s = NewState(AnimalId.GauXam, AnimalId.BaoDom);
         var early = Actions.Execute(s, s.Player, ActionKind.BoLuot, new FakeRandom()); // đang có 3 tinh thể
         Assert.IsFalse(early.Skipped);                              // chưa được bỏ lượt
         s.Player.Crystals.TrySpend(3);                              // hết tinh thể
         var late = Actions.Execute(s, s.Player, ActionKind.BoLuot, new FakeRandom());
         Assert.IsTrue(late.Skipped);                                // giờ mới được mất lượt
         Assert.IsFalse(late.Performed);
+    }
+
+    // ===== Luật mới =====
+
+    [Test]
+    public void SanMoi_Passive_AddsCritOnTopOfSkillBuff()
+    {
+        var s = NewState(AnimalId.BaoDom, AnimalId.GauXam);
+        Actions.Execute(s, s.Player, ActionKind.Skill, new FakeRandom(10)); // 10 < 20: nội tại kích hoạt
+        Assert.AreEqual(50, s.Player.Buffs.GetTotal(Stat.TiLeBao));         // 20 (skill) + 30 (nội tại)
+    }
+
+    [Test]
+    public void CuongNo_Passive_AddsOneSlapWithBuffedCrit()
+    {
+        var s = NewState(AnimalId.GauXam, AnimalId.BaoDom);
+        s.Player.Crystals.Gain(1);                                          // đủ 4 cho ulti
+        var r = Actions.Execute(s, s.Player, ActionKind.Ulti, new FakeRandom(10, 50, 10)); // trúng nội tại, không né, bạo
+        Assert.AreEqual(1, r.Hits.Count);
+        Assert.AreEqual(160, r.Hits[0].Damage);                             // 80 * 250% - 40
+    }
+
+    [Test]
+    public void CuongNo_ExtraHitChanceBecomes70_ForTwoRounds()
+    {
+        var s = NewState(AnimalId.GauXam, AnimalId.BaoDom);
+        s.Player.Crystals.Gain(5);
+        Actions.Execute(s, s.Player, ActionKind.Ulti, new FakeRandom(99));  // nội tại không kích hoạt
+        s.EndRound();
+        var r = Actions.Execute(s, s.Player, ActionKind.DanhThuong, new FakeRandom(50, 60, 69, 50, 60)); // 69 < 70
+        Assert.AreEqual(2, r.Hits.Count);
+        s.EndRound();                                                       // hết 2 round
+        Assert.AreEqual(0, s.Player.Buffs.GetTotal(Stat.TiLeDoiDon));
+    }
+
+    [Test]
+    public void ChienThuat_HitsEveryRound_PiercesArmor_NoStack()
+    {
+        var s = NewState(AnimalId.Soi, AnimalId.CaSau);
+        s.StartRound(s.Player);
+        var r = Actions.Execute(s, s.Player, ActionKind.Skill, new FakeRandom());
+        Assert.AreEqual(0, r.Hits.Count);                                   // chưa đánh ngay
+        RoundRunner.EndOfRound(s, new FakeRandom(50, 60));
+        Assert.AreEqual(484, s.Bot.Hp);                                     // 16, không trừ giáp
+        s.StartRound(s.Player);
+        s.Player.Crystals.Gain(2);
+        Actions.Execute(s, s.Player, ActionKind.Skill, new FakeRandom());   // bật lại
+        var hits = RoundRunner.EndOfRound(s, new FakeRandom(50, 10));       // bạo
+        Assert.AreEqual(1, hits.Count);                                     // không cộng dồn
+        Assert.AreEqual(452, s.Bot.Hp);                                     // 484 - 32
+    }
+
+    [Test]
+    public void DanhHoiDong_FiveWolvesRollSeparately()
+    {
+        var s = NewState(AnimalId.Soi, AnimalId.CaSau);
+        var rng = new FakeRandom(50, 60, 50, 60, 50, 10, 50, 10, 10);       // chính thường, rồi phụ: thường, bạo, bạo, né
+        var r = Actions.Execute(s, s.Player, ActionKind.Ulti, rng);
+        Assert.AreEqual(5, r.Hits.Count);
+        Assert.AreEqual(380, s.Bot.Hp);                                     // 40 + 0 + 40 + 40 + 0 (né)
     }
 }

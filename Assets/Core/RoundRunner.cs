@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 
 namespace Core
 {
@@ -9,6 +10,7 @@ namespace Core
         public Fighter FirstMover;        // bên đi trước
         public ActionResult FirstAction;  // kết quả hành động của bên đi trước
         public ActionResult SecondAction; // kết quả hành động của bên đi sau (null nếu không tới lượt, ví dụ bên kia đã chết)
+        public List<HitResult> EndHits = new List<HitResult>(); // đòn đánh cuối round (sói tiên phong)
     }
 
     // Chạy trọn vẹn 1 round: oẳn tù tì -> bên thắng hành động -> bên thua hành động -> hết round
@@ -49,9 +51,26 @@ namespace Core
             Fighter second = state.GetOpponent(first);
             outcome.SecondAction = TakeTurn(state, second, outcome.FirstAction.Kind, chooseAction, rng);
 
-            // hết round: giảm thời gian buff của cả hai bên (trận đã kết thúc thì bỏ qua)
-            if (!state.IsOver) state.EndRound();
+            // hết round (trận đã kết thúc thì bỏ qua)
+            if (!state.IsOver) outcome.EndHits = EndOfRound(state, rng);
             return outcome;
+        }
+
+        // Cuối round: đòn mỗi lượt đánh trước (bên đi trước trước), rồi mới giảm thời gian buff
+        public static List<HitResult> EndOfRound(CombatState state, IRandom rng)
+        {
+            var hits = new List<HitResult>();
+            Fighter first = state.FirstMover;
+
+            foreach (Fighter actor in new[] { first, state.GetOpponent(first) })
+            {
+                if (state.IsOver) break;                  // có người chết thì dừng
+                if (actor.DonMoiLuot == null) continue;   // bên này không có đòn mỗi lượt
+                hits.AddRange(AttackResolver.ResolveDamageEffect(actor, state.GetOpponent(actor), actor.DonMoiLuot, rng));
+            }
+
+            if (!state.IsOver) state.EndRound();
+            return hits;
         }
     }
 }

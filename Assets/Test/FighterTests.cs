@@ -115,7 +115,7 @@ public class FighterTests
     [Test]
     public void Animal_WithoutHpPassive_LowHp_StatsStayBase()
     {
-        var f = new Fighter(AnimalId.GauNau);
+        var f = new Fighter(AnimalId.GauXam);
         f.TakeDamage(400);                          // còn 100, rất thấp
         Assert.AreEqual(100, f.GetArmor());         // Gấu nâu không có nội tại theo HP
         Assert.AreEqual(20, f.GetDodgeForRoll());

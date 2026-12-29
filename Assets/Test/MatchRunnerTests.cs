@@ -13,7 +13,7 @@ public class MatchRunnerTests
 {
     private static readonly AnimalId[] All =
     {
-        AnimalId.CaSau, AnimalId.BaoDom, AnimalId.GauNau, AnimalId.Soi, AnimalId.Quokka
+        AnimalId.CaSau, AnimalId.BaoDom, AnimalId.GauXam, AnimalId.Soi, AnimalId.Quokka
     };
 
     [Test]
@@ -31,8 +31,8 @@ public class MatchRunnerTests
     [Test]
     public void RunBotVsBot_SameSeed_SameResult()
     {
-        var s1 = new CombatState(AnimalId.GauNau, AnimalId.Soi);
-        var s2 = new CombatState(AnimalId.GauNau, AnimalId.Soi);
+        var s1 = new CombatState(AnimalId.GauXam, AnimalId.Soi);
+        var s2 = new CombatState(AnimalId.GauXam, AnimalId.Soi);
         var r1 = MatchRunner.RunBotVsBot(s1, new SystemRandom(42));
         var r2 = MatchRunner.RunBotVsBot(s2, new SystemRandom(42));
         Assert.AreEqual(r1.Rounds, r2.Rounds);                 // cùng seed thì trận diễn ra y hệt

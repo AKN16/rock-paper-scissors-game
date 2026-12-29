@@ -77,6 +77,12 @@ namespace Core
                 switch (effect.Kind)
                 {
                     case EffectKind.Damage:
+                        // đòn "mỗi lượt" chỉ bật lên, RoundRunner sẽ đánh ở cuối round
+                        if (effect.MoiLuot)
+                        {
+                            actor.BatDonMoiLuot(effect);
+                            break;
+                        }
                         // gây sát thương (nhiều đòn, đòn thêm) bằng AttackResolver
                         result.Hits.AddRange(AttackResolver.ResolveDamageEffect(actor, target, effect, rng));
                         break;
@@ -92,15 +98,46 @@ namespace Core
                         break;
 
                     case EffectKind.GainCrystal:
-                        actor.Crystals.Gain(effect.Crystals); // Gấu xám ăn sashimi: hồi 5 tinh thể (cắt ở 8)
+                        actor.Crystals.Gain(effect.Crystals); // Gấu xám ăn sashimi: hồi 6 tinh thể (cắt ở 8)
                         break;
 
                         // EffectKind.Summon (Sói, Quokka): chưa làm, sẽ làm ở file sau
                 }
             }
 
+            // nội tại kích hoạt khi dùng skill / ulti (chạy sau hiệu ứng của chiêu)
+            if (kind == ActionKind.Skill)
+                RunPassives(actor, target, PassiveTrigger.DungSkill, rng, result);
+            else if (kind == ActionKind.Ulti)
+                RunPassives(actor, target, PassiveTrigger.DungUlti, rng, result);
+
             result.Performed = true;
             return result;
+        }
+
+        // Tung tỉ lệ cho từng nội tại đúng điều kiện, trúng thì áp dụng hiệu ứng
+        private static void RunPassives(Fighter actor, Fighter target, PassiveTrigger trigger,
+                                        IRandom rng, ActionResult result)
+        {
+            foreach (PassiveDef passive in actor.Def.Passives)
+            {
+                if (passive.Trigger != trigger || !rng.Roll(ToPercent(passive.Chance))) continue;
+
+                foreach (EffectDef effect in passive.Effects)
+                {
+                    if (effect.Kind == EffectKind.Damage)
+                    {
+                        // Gấu xám: thêm 1 tát
+                        result.Hits.AddRange(AttackResolver.ResolveDamageEffect(actor, target, effect, rng));
+                    }
+                    else if (effect.Kind == EffectKind.BuffStat && effect.Turns > 0)
+                    {
+                        // Id riêng của nội tại để cộng thêm với buff của skill, không ghi đè
+                        string buffId = actor.Def.Id + "_" + passive.Id;
+                        actor.Buffs.AddOrRefresh(buffId, effect.Stat, ToPercent(effect.Amount), effect.Turns, effect.TheoGoc);
+                    }
+                }
+            }
         }
     }
 }

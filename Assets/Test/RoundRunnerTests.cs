@@ -8,7 +8,7 @@ public class RoundRunnerTests
     // Người chơi Báo đốm, bot Gấu nâu
     private static CombatState NewState()
     {
-        return new CombatState(AnimalId.BaoDom, AnimalId.GauNau);
+        return new CombatState(AnimalId.BaoDom, AnimalId.GauXam);
     }
 
     // Bộ chọn hành động đơn giản: luôn chọn 1 hành động
@@ -72,7 +72,7 @@ public class RoundRunnerTests
         var seen = new List<ActionKind>();              // ghi lại "hành động đối thủ vừa làm" mà mỗi bên nhìn thấy
         // người chơi dùng Skill (Săn mồi, không tung xúc xắc); bot dùng Skill (Ăn sashimi, cũng không tung)
         var o = RoundRunner.PlayRound(s, PlayerWinMove, BotLoseMove,
-            (a, opp) => { seen.Add(opp); return ActionKind.Skill; }, new FakeRandom());
+            (a, opp) => { seen.Add(opp); return ActionKind.Skill; }, new FakeRandom(99));
         Assert.AreEqual(ActionKind.None, seen[0]);      // bên đi trước chưa thấy gì
         Assert.AreEqual(ActionKind.Skill, seen[1]);     // bên đi sau thấy đối thủ vừa dùng Skill
     }
@@ -101,7 +101,7 @@ public class RoundRunnerTests
     public void PlayRound_NormalRound_EndsRoundAndTicksBuffs()
     {
         var s = NewState();
-        var o = RoundRunner.PlayRound(s, PlayerWinMove, BotLoseMove, Always(ActionKind.Skill), new FakeRandom());
+        var o = RoundRunner.PlayRound(s, PlayerWinMove, BotLoseMove, Always(ActionKind.Skill), new FakeRandom(99));
         // người chơi dùng Săn mồi (buff 2 round) rồi hết round: còn 1
         Assert.AreEqual(1, s.Player.Buffs.Buffs[0].RemainingRounds);
     }

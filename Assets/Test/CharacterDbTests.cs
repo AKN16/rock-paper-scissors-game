@@ -26,7 +26,7 @@ public class CharacterDbTests
     // 2. Mỗi con có đúng 3 chiêu, chi phí tinh thể đúng bảng
     [TestCase(AnimalId.CaSau,  0, 2, 3)]
     [TestCase(AnimalId.BaoDom, 0, 2, 3)]
-    [TestCase(AnimalId.GauNau, 1, 3, 4)]
+    [TestCase(AnimalId.GauXam, 1, 3, 4)]
     [TestCase(AnimalId.Soi,    0, 2, 3)]
     [TestCase(AnimalId.Quokka, 0, 2, 3)]
     public void ChiPhiTinhThe_DungBang(AnimalId id, int thuong, int skill, int ulti)
@@ -42,10 +42,10 @@ public class CharacterDbTests
     [Test]
     public void Gau_AnSashimi_HoiNamTinhThe()
     {
-        var skill = CharacterDb.Get(AnimalId.GauNau).Skills[1];
+        var skill = CharacterDb.Get(AnimalId.GauXam).Skills[1];
         Assert.AreEqual(SkillId.AnSashimi, skill.Id);
         Assert.AreEqual(EffectKind.GainCrystal, skill.Effects[0].Kind);
-        Assert.AreEqual(5, skill.Effects[0].Crystals);
+        Assert.AreEqual(6, skill.Effects[0].Crystals);
     }
 
     // 4. Báo đốm: có 2 nội tại, hoảng sợ trừ 40% tỉ lệ bạo

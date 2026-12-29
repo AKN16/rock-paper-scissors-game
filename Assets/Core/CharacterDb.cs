@@ -11,7 +11,8 @@ namespace Core
         public int Hits = 1;            // số đòn
         public bool ForceCrit;          // bạo chắc chắn
         public float ExtraHitChance;    // xác suất ra thêm 1 đòn (Gấu)
-        public bool MoiLuot;            // lặp lại mỗi lượt trong Turns lượt (Sói)
+        public bool MoiLuot;            // đánh lại ở cuối mỗi round cho tới hết trận (Sói)
+        public bool XuyenGiap;          // true: không trừ giáp
 
         // BuffStat
         public Stat Stat;
@@ -44,6 +45,7 @@ namespace Core
         public PassiveTrigger Trigger;
         public float Threshold;         // HpDuoi: 0.3 = dưới 30% HP
         public float Chance = 1f;       // 1 = luôn kích hoạt
+        public float DamageShare;       // phần sát thương sói già gánh (0.4 = 40%)
         public float ChanceKhiHpThap;   // 0 = không dùng (Sói: tỉ lệ khi HP dưới Threshold)
         public EffectDef[] Effects;
     }
@@ -90,7 +92,7 @@ namespace Core
         // ---------- Hàm tạo nhanh cho gọn ----------
 
         static EffectDef Dmg(float mult = 1f, int hits = 1, bool forceCrit = false,
-                             float extraHitChance = 0f, bool moiLuot = false)
+                             float extraHitChance = 0f, bool moiLuot = false, bool xuyenGiap = false)
         {
             return new EffectDef
             {
@@ -99,7 +101,8 @@ namespace Core
                 Hits = hits,
                 ForceCrit = forceCrit,
                 ExtraHitChance = extraHitChance,
-                MoiLuot = moiLuot
+                MoiLuot = moiLuot,
+                XuyenGiap = xuyenGiap
             };
         }
 
@@ -246,10 +249,10 @@ namespace Core
                 new[]
                 {
                     Skill(SkillId.Can, 0, Dmg()),
-                    // Mỗi lượt sói tiên phong đánh thêm 20% damage
-                    Skill(SkillId.ChienThuat, 2, Dmg(mult: 0.2f, moiLuot: true)),
-                    // 4 sói phụ, mỗi con 50% damage, cả 5 con cùng đánh
-                    Skill(SkillId.DanhHoiDong, 3, Summon(4, damageRatio: 0.5f))
+                    // Sói tiên phong đánh 20% damage, xuyên giáp, cuối mỗi round cho tới hết trận
+                    Skill(SkillId.ChienThuat, 2, Dmg(mult: 0.2f, moiLuot: true, xuyenGiap: true)),
+                    // Cả 5 con cùng đánh: sói chính 100%, 4 sói phụ mỗi con 50%, xong thì sói phụ biến mất
+                    Skill(SkillId.DanhHoiDong, 3, Dmg(), Dmg(mult: 0.5f, hits: 4))
                 },
                 new[]
                 {

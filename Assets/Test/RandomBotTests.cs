@@ -44,14 +44,14 @@ public class RandomBotTests
     [Test]
     public void ChooseAction_SkipsUnaffordable()
     {
-        var f = new Fighter(AnimalId.GauNau);           // 3 tinh thể: Tát 1, Sashimi 3 dùng được; Cuồng nộ 4 thì không
+        var f = new Fighter(AnimalId.GauXam);           // 3 tinh thể: Tát 1, Sashimi 3 dùng được; Cuồng nộ 4 thì không
         Assert.AreEqual(ActionKind.Skill, RandomBot.ChooseAction(f, new FakeRandom(1))); // phần tử thứ 1 là Skill, không phải Ulti
     }
 
     [Test]
     public void ChooseAction_NothingAffordable_ReturnsBoLuotWithoutRolling()
     {
-        var f = new Fighter(AnimalId.GauNau);
+        var f = new Fighter(AnimalId.GauXam);
         f.Crystals.TrySpend(3);                         // hết tinh thể
         // FakeRandom rỗng: nếu bot tung số ngẫu nhiên thì sẽ báo lỗi
         Assert.AreEqual(ActionKind.BoLuot, RandomBot.ChooseAction(f, new FakeRandom()));
@@ -60,7 +60,7 @@ public class RandomBotTests
     [Test]
     public void ChooseAction_NeverPicksUnaffordableAction()
     {
-        var f = new Fighter(AnimalId.GauNau);           // chỉ Tát và Sashimi dùng được
+        var f = new Fighter(AnimalId.GauXam);           // chỉ Tát và Sashimi dùng được
         var rng = new SystemRandom(11);
         for (int i = 0; i < 300; i++)
         {
