@@ -230,7 +230,7 @@ namespace Core
                     Skill(SkillId.AnSashimi, 3, Crystal(6)),
                     Skill(SkillId.CuongNo, 4,
                         Buff(Stat.SatThuongBao, 0.5f, turns: 3),
-                        Buff(Stat.TiLeDoiDon, 0.3f, turns: 3))
+                        Buff(Stat.TiLeDoiDon, 0.3f, turns: 2))
                 },
                 new[]
                 {
@@ -287,7 +287,7 @@ namespace Core
                     // Ném con làm mồi nhử (máu = 50% mẹ); không có con thì +30% né
                     Skill(SkillId.DaiNghiaDietThan, 3,
                         Summon(1, hpRatio: 0.5f, moiNhu: true),
-                        Buff(Stat.Ne, 0.3f, chiKhiKhongCoCon: true))
+                        Buff(Stat.Ne, 0.3f, turns: 2, chiKhiKhongCoCon: true))
                 },
                 new[]
                 {

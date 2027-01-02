@@ -71,6 +71,9 @@ namespace Core
             actor.Crystals.TrySpend(skill.CrystalCost);   // trừ tinh thể trước
             Fighter target = state.GetOpponent(actor);    // đối thủ
 
+            // Ghi nhận TRƯỚC khi chạy hiệu ứng: lúc tung chiêu trong túi có con không
+            bool coConTrongTui = actor.ConTrongTui > 0;
+
             // Thực hiện từng hiệu ứng theo đúng thứ tự khai báo trong CharacterDb
             foreach (EffectDef effect in skill.Effects)
             {
@@ -89,6 +92,8 @@ namespace Core
 
                     case EffectKind.BuffStat:
                         // buff lên chính người dùng chiêu. Buff chưa có thời hạn (Turns = 0) thì bỏ qua, chờ chốt số liệu
+                        // buff "chỉ khi không có con": còn con để ném thì bỏ qua
+                        if (effect.ChiKhiKhongCoCon && coConTrongTui) break;
                         if (effect.Turns > 0)
                         {
                             // Id theo nguồn: cùng chiêu của cùng con thú thì làm mới chứ không cộng dồn
@@ -101,7 +106,19 @@ namespace Core
                         actor.Crystals.Gain(effect.Crystals); // Gấu xám ăn sashimi: hồi 6 tinh thể (cắt ở 8)
                         break;
 
-                        // EffectKind.Summon (Sói, Quokka): chưa làm, sẽ làm ở file sau
+                    case EffectKind.Summon:
+                        if (effect.MoiNhu)
+                        {
+                            // ném con làm mồi nhử, máu = HpRatio x máu tối đa của mẹ (túi rỗng thì không có gì xảy ra)
+                            actor.NemCon(DamageCalculator.ApplyPercent(actor.Def.MaxHp, ToPercent(effect.HpRatio)));
+                        }
+                        else
+                        {
+                            // sinh ngẫu nhiên Count..MaxCount con vào túi
+                            int max = Math.Max(effect.Count, effect.MaxCount);
+                            actor.ThemCon(max > effect.Count ? rng.Range(effect.Count, max + 1) : effect.Count);
+                        }
+                        break;
                 }
             }
 

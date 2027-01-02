@@ -120,4 +120,23 @@ public class FighterTests
         Assert.AreEqual(100, f.GetArmor());         // Gấu nâu không có nội tại theo HP
         Assert.AreEqual(20, f.GetDodgeForRoll());
     }
+
+    // ===== Quokka: túi con =====
+
+    // người chơi là Quokka, bot là Cá sấu; cho sẵn đầy tinh thể
+    private static CombatState NewQuokkaState()
+    {
+        var s = new CombatState(AnimalId.Quokka, AnimalId.CaSau);
+        s.Player.Crystals.Gain(8);
+        return s;
+    }
+
+    [Test]
+    public void Pouch_CapsAtFive()
+    {
+        var s = NewQuokkaState();
+        s.Player.ThemCon(4);
+        s.Player.ThemCon(2);
+        Assert.AreEqual(5, s.Player.ConTrongTui);
+    }
 }

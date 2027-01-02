@@ -226,4 +226,46 @@ public class ActionsTests
         Assert.AreEqual(5, r.Hits.Count);
         Assert.AreEqual(380, s.Bot.Hp);                                     // 40 + 0 + 40 + 40 + 0 (né)
     }
+
+    // ===== Quokka: sinh con, ném con =====
+
+    // người chơi là Quokka, bot là Cá sấu; cho sẵn đầy tinh thể
+    private static CombatState NewQuokkaState()
+    {
+        var s = new CombatState(AnimalId.Quokka, AnimalId.CaSau);
+        s.Player.Crystals.Gain(8);
+        return s;
+    }
+
+    [Test]
+    public void SinhSan_AddsChildrenToPouch_NotOnField()
+    {
+        var s = NewQuokkaState();
+        Actions.Execute(s, s.Player, ActionKind.Skill, new FakeRandom(2)); // tung ra 2 con
+        Assert.AreEqual(2, s.Player.ConTrongTui);
+        Assert.IsFalse(s.Player.CoConDungSan);
+    }
+
+    [Test]
+    public void Ulti_WithChild_ThrowsIt_NoDodgeBuff()
+    {
+        var s = NewQuokkaState();
+        s.Player.ThemCon(1);                                              // đúng 1 con, ném xong túi rỗng
+        Actions.Execute(s, s.Player, ActionKind.Ulti, new FakeRandom());
+        Assert.AreEqual(250, s.Player.ConHp);                             // 50% của 500
+        Assert.AreEqual(0, s.Player.ConTrongTui);
+        Assert.AreEqual(0, s.Player.Buffs.GetTotal(Stat.Ne));
+    }
+
+    [Test]
+    public void Ulti_EmptyPouch_GivesDodgeForTwoRounds()
+    {
+        var s = NewQuokkaState();
+        Actions.Execute(s, s.Player, ActionKind.Ulti, new FakeRandom());
+        Assert.AreEqual(30, s.Player.Buffs.GetTotal(Stat.Ne));
+        s.EndRound();
+        Assert.AreEqual(30, s.Player.Buffs.GetTotal(Stat.Ne));
+        s.EndRound();
+        Assert.AreEqual(0, s.Player.Buffs.GetTotal(Stat.Ne));
+    }
 }

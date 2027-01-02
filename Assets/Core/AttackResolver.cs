@@ -9,7 +9,7 @@ namespace Core
         public bool Dodged; // đòn bị né
         public bool Crit;   // đòn bạo kích
         public int Damage;  // sát thương thực đã trừ vào HP (0 nếu bị né hoặc giáp chặn hết)
-        public int Absorbed; // phần sát thương sói già gánh (0 = không gánh)
+        public int Absorbed; // phần sát thương sói già hoặc quokka con gánh (0 = không gánh)
     }
 
     // Xử lý đòn đánh: né -> bạo -> trừ giáp -> sói già gánh -> trừ HP
@@ -40,6 +40,8 @@ namespace Core
             bool isLow = lowHp != null && defender.IsLowHp(lowHp.Threshold);
             return ToPercent(isLow ? lowHp.DamageShare : appear.DamageShare);
         }
+
+        public const int PhanConDo = 70; // quokka con đứng sân nhận thay mẹ 70% sát thương
 
         // Xử lý 1 đòn từ attacker vào defender và TRỪ HP của defender luôn
         // multiplierPercent: hệ số sát thương theo phần trăm của sát thương gốc (100 = đúng sát thương gốc)
@@ -73,6 +75,14 @@ namespace Core
             int share = RollOldWolfShare(defender, rng);
             result.Absorbed = DamageCalculator.ApplyPercent(result.Damage, share);
             result.Damage -= result.Absorbed;
+
+            // Quokka: con đứng sân đỡ 70% (con hết máu giữa chừng thì phần dư về mẹ)
+            if (defender.CoConDungSan)
+            {
+                int conNhan = defender.ConDoDon(DamageCalculator.ApplyPercent(result.Damage, PhanConDo));
+                result.Absorbed += conNhan;
+                result.Damage -= conNhan;
+            }
 
             // Bước 6: trừ máu
             defender.TakeDamage(result.Damage);

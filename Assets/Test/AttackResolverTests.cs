@@ -160,4 +160,37 @@ public class AttackResolverTests
         var results = AttackResolver.ResolveDamageEffect(a, d, DamageEffect(), rng);
         Assert.AreEqual(1, results.Count);
     }
+
+    // ===== Quokka: con đỡ đòn =====
+
+    // người chơi là Quokka, bot là Cá sấu; cho sẵn đầy tinh thể
+    private static CombatState NewQuokkaState()
+    {
+        var s = new CombatState(AnimalId.Quokka, AnimalId.CaSau);
+        s.Player.Crystals.Gain(8);
+        return s;
+    }
+
+    [Test]
+    public void Child_Takes70Percent()
+    {
+        var s = NewQuokkaState();
+        s.Player.ThemCon(1);
+        s.Player.NemCon(250);
+        var r = Actions.Execute(s, s.Bot, ActionKind.DanhThuong, new FakeRandom(50, 60)); // không né, không bạo: 40
+        Assert.AreEqual(28, r.Hits[0].Absorbed);
+        Assert.AreEqual(488, s.Player.Hp);
+        Assert.AreEqual(222, s.Player.ConHp);
+    }
+
+    [Test]
+    public void Child_Dies_OverflowGoesToMother()
+    {
+        var s = NewQuokkaState();
+        s.Player.ThemCon(1);
+        s.Player.NemCon(10);
+        Actions.Execute(s, s.Bot, ActionKind.DanhThuong, new FakeRandom(50, 60));
+        Assert.IsFalse(s.Player.CoConDungSan);
+        Assert.AreEqual(470, s.Player.Hp);                                // mẹ nhận 40 - 10
+    }
 }

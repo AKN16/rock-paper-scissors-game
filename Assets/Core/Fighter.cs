@@ -13,6 +13,36 @@ namespace Core
         public bool IsAlive => Hp > 0;         // còn sống khi HP lớn hơn 0
         public EffectDef DonMoiLuot { get; private set; } // đòn tự đánh mỗi round (null = chưa bật)
 
+        // ===== Quokka con =====
+
+        public const int TuiToiDa = 5;                 // túi chứa tối đa 5 con
+        public int ConTrongTui { get; private set; }   // số con đang dự bị trong túi
+        public int ConHp { get; private set; }         // máu con đang đứng sân (0 = không có con đứng sân)
+        public bool CoConDungSan => ConHp > 0;         // có con đang đứng sân không
+
+        // Sinh thêm con vào túi, vượt quá sức chứa thì bỏ phần dư
+        public void ThemCon(int soCon)
+        {
+            ConTrongTui = Math.Min(ConTrongTui + Math.Max(0, soCon), TuiToiDa);
+        }
+
+        // Ném 1 con từ túi ra sân với lượng máu cho trước. Con cũ (nếu còn) bị thay thế. Túi rỗng thì trả về false
+        public bool NemCon(int hp)
+        {
+            if (ConTrongTui <= 0) return false;
+            ConTrongTui--;
+            ConHp = hp;
+            return true;
+        }
+
+        // Con đứng sân đỡ thay một phần đòn. Trả về lượng con đã nhận (không quá máu còn lại của con)
+        public int ConDoDon(int damage)
+        {
+            int nhan = Math.Min(damage, ConHp);
+            ConHp -= nhan;
+            return nhan;
+        }
+
         // Bật đòn đánh mỗi round. Bật lại chỉ ghi đè nên không cộng dồn
         public void BatDonMoiLuot(EffectDef effect)
         {
