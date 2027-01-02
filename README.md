@@ -104,7 +104,7 @@ Các nhóm test hiện có:
 | Triệu hồi và nội tại của Quokka | Chưa làm |
 | Luật hòa oẳn tù tì lần hai | Chưa làm |
 | Bot ngẫu nhiên và chạy trận bot đấu bot (`RandomBot`, `MatchRunner`) | Xong, có test |
-| Bot chấm điểm bằng mô phỏng luật + softmax (`Botbrain`) | Chưa làm |
+| Bot chấm điểm bằng mô phỏng luật + softmax (`Botbrain`) | Đã làm, cần kiểm lại|
 | Mô phỏng cân bằng (`BalanceSimTests`) | Chưa làm |
 | Nhận diện ký hiệu ○ ▭ V (`ShapeRecognizer`, thuật toán $P) | Xong, có test (cần test thêm nét vẽ thực tế) |
 | Nhập bằng nét vẽ (chuột / cảm ứng) | Đã viết, cần chuyển khỏi `Core` và thử trên thiết bị |
